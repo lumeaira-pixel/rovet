@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ÉLAN — Modern Fashion Store</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#183E35',
+                        cream: '#F7F5F0'
+                    },
+                    fontFamily: {
+                        sans: ['DM Sans', 'sans-serif'],
+                        display: ['Playfair Display', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { -webkit-tap-highlight-color: transparent; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { scrollbar-width: none; }
+        .product-image { transition: transform .5s ease; }
+        .product-card:hover .product-image { transform: scale(1.05); }
+    </style>
+</head>
+
+<body class="bg-white text-neutral-900 antialiased pb-16 md:pb-0">
+
+    <!-- Announcement Bar -->
+    <div class="bg-brand text-white text-center py-2.5 px-4 text-xs tracking-wide">
+        Free shipping on orders above ₹999 · Shop Now
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white border-b border-neutral-100">
+        <div class="max-w-7xl mx-auto px-5 lg:px-10 h-16 md:h-20 flex items-center justify-between">
+
+            <button onclick="toggleMenu()" class="md:hidden" aria-label="Menu">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+
+            <a href="#" class="font-display text-3xl font-bold tracking-widest">
+                ÉLAN<span class="text-brand">.</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+                <a href="#" class="hover:text-brand">Home</a>
+                <a href="#products" onclick="filterProducts('All')" class="hover:text-brand">Shop</a>
+                <a href="#products" onclick="filterProducts('Women')" class="hover:text-brand">Women</a>
+                <a href="#products" onclick="filterProducts('Men')" class="hover:text-brand">Men</a>
+                <a href="#products" onclick="filterProducts('Accessories')" class="hover:text-brand">Accessories</a>
+            </nav>
+
+            <div class="flex items-center gap-4 md:gap-6">
+                <button onclick="openSearch()" aria-label="Search">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                </button>
+
+                <button onclick="showWishlist()" class="hidden md:block" aria-label="Wishlist">
+                    <i data-lucide="heart" class="w-5 h-5"></i>
+                </button>
+
+                <button onclick="openCart()" class="relative" aria-label="Shopping bag">
+                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                    <span id="cartCount" class="absolute -top-2 -right-2 bg-brand text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
+                        0
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <nav id="mobileMenu" class="hidden md:hidden border-t px-6 py-5 space-y-5 text-sm">
+            <a href="#" onclick="toggleMenu()" class="block">Home</a>
+            <a href="#products" onclick="filterProducts('All'); toggleMenu()" class="block">Shop All</a>
+            <a href="#products" onclick="filterProducts('Women'); toggleMenu()" class="block">Women</a>
+            <a href="#products" onclick="filterProducts('Men'); toggleMenu()" class="block">Men</a>
+            <a href="#products" onclick="filterProducts('Accessories'); toggleMenu()" class="block">Accessories</a>
+        </nav>
+
+        <!-- Search Bar -->
+        <div id="searchBox" class="hidden border-t p-4">
+            <div class="max-w-2xl mx-auto flex items-center gap-3 bg-neutral-100 rounded-lg px-4">
+                <i data-lucide="search" class="w-5 h-5 text-neutral-500"></i>
+                <input id="searchInput"
+                    oninput="searchProducts(this.value)"
+                    placeholder="Search for products..."
+                    class="w-full bg-transparent py-3.5 outline-none text-sm">
+                <button onclick="closeSearch()" aria-label="Close search">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Hero Section -->
+        <section class="bg-cream grid md:grid-cols-2 min-h-[550px]">
+
+            <div class="flex flex-col justify-center items-start px-7 py-14 md:px-16 lg:px-24 lg:py-24">
+
+                <span class="text-brand uppercase tracking-[.3em] text-xs font-semibold mb-6">
+                    The new collection
+                </span>
+
+                <h1 class="font-display text-5xl md:text-6xl lg:text-7xl leading-[1.12]">
+                    Style that<br>
+                    feels like <span class="italic text-brand">you.</span>
+                </h1>
+
+                <p class="text-neutral-500 text-sm md:text-base leading-relaxed mt-6 max-w-sm">
+                    Discover timeless essentials and thoughtfully curated pieces for every moment of your everyday life.
+                </p>
+
+                <a href="#products"
+                    class="mt-8 inline-flex items-center gap-10 bg-brand text-white px-7 py-4 text-sm hover:bg-black transition">
+                    Explore Collection
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </a>
+
+                <div class="flex items-center gap-2 mt-10">
+                    <span class="w-8 h-1 bg-brand rounded-full"></span>
+                    <span class="w-2 h-1 bg-neutral-300 rounded-full"></span>
+                    <span class="w-2 h-1 bg-neutral-300 rounded-full"></span>
+                </div>
+            </div>
+
+            <div class="relative min-h-[360px] md:min-h-full overflow-hidden">
+                <img
+                    src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=85"
+                    alt="New fashion collection"
+                    class="absolute inset-0 w-full h-full object-cover">
+
+                <div class="absolute bottom-5 left-5 bg-white/90 backdrop-blur-md px-5 py-4">
+                    <p class="text-[10px] tracking-widest uppercase text-neutral-500">Discover</p>
+                    <p class="font-display text-xl">The Everyday Edit</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Benefits -->
+        <section class="border-b">
+            <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 divide-x">
+
+                <div class="flex items-center justify-center gap-3 py-6 px-3">
+                    <i data-lucide="truck" class="w-6 h-6 text-brand shrink-0"></i>
+                    <div>
+                        <p class="text-xs font-semibold">Free Shipping</p>
+                        <p class="text-[11px] text-neutral-500">Orders above ₹999</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-3 py-6 px-3">
+                    <i data-lucide="refresh-cw" class="w-6 h-6 text-brand shrink-0"></i>
+                    <div>
+                        <p class="text-xs font-semibold">Easy Returns</p>
+                        <p class="text-[11px] text-neutral-500">7-day return policy</p>
+                    </div>
+                </div>
+
+                <div class="hidden lg:flex items-center justify-center gap-3 py-6">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-brand"></i>
+                    <div>
+                        <p class="text-xs font-semibold">Secure Payments</p>
+                        <p class="text-[11px] text-neutral-500">Safe checkout</p>
+                    </div>
+                </div>
+
+                <div class="hidden lg:flex items-center justify-center gap-3 py-6">
+                    <i data-lucide="headphones" class="w-6 h-6 text-brand"></i>
+                    <div>
+                        <p class="text-xs font-semibold">Customer Support</p>
+                        <p class="text-[11px] text-neutral-500">We're here to help</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Categories -->
+        <section class="max-w-7xl mx-auto px-5 lg:px-10 py-14 md:py-20">
+
+            <div class="text-center mb-8">
+                <p class="text-xs tracking-[.25em] uppercase text-brand mb-3">Find your style</p>
+                <h2 class="font-display text-3xl md:text-4xl">Shop by Category</h2>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+
+                <a href="#products" onclick="filterProducts('Women')" class="group relative aspect-[3/4] overflow-hidden bg-cream">
+                    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80"
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Women">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <div class="absolute bottom-5 left-5 text-white">
+                        <h3 class="font-display text-2xl">Women</h3>
+                        <p class="text-xs mt-1">Explore collection ↗</p>
+                    </div>
+                </a>
+
+                <a href="#products" onclick="filterProducts('Men')" class="group relative aspect-[3/4] overflow-hidden bg-cream">
+                    <img src="https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=600&q=80"
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Men">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <div class="absolute bottom-5 left-5 text-white">
+                        <h3 class="font-display text-2xl">Men</h3>
+                        <p class="text-xs mt-1">Explore collection ↗</p>
+                    </div>
+                </a>
+
+                <a href="#products" onclick="filterProducts('Accessories')" class="group relative aspect-[3/4] overflow-hidden bg-cream">
+                    <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80"
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Accessories">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <div class="absolute bottom-5 left-5 text-white">
+                        <h3 class="font-display text-xl md:text-2xl">Accessories</h3>
+                        <p class="text-xs mt-1">Explore collection ↗</p>
+                    </div>
+                </a>
+
+                <a href="#products" onclick="filterProducts('Footwear')" class="group relative aspect-[3/4] overflow-hidden bg-cream">
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80"
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Footwear">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <div class="absolute bottom-5 left-5 text-white">
+                        <h3 class="font-display text-2xl">Footwear</h3>
+                        <p class="text-xs mt-1">Explore collection ↗</p>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="max-w-7xl mx-auto px-5 lg:px-10 pb-16 scroll-mt-28">
+
+            <div class="flex justify-between items-end mb-7">
+                <div>
+                    <p class="text-xs tracking-[.2em] text-brand uppercase mb-3">Curated for you</p>
+                    <h2 id="productHeading" class="font-display text-3xl md:text-4xl">Trending Now</h2>
+                </div>
+
+                <span id="productCount" class="text-xs text-neutral-500"></span>
+            </div>
+
+            <div id="filters" class="flex gap-2 overflow-x-auto hide-scrollbar mb-7 pb-1"></div>
+
+            <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-8 md:gap-x-6">
+                <!-- Products rendered using JavaScript -->
+            </div>
+
+        </section>
+
+        <!-- Promotional Banner -->
+        <section class="bg-brand text-white grid md:grid-cols-2">
+
+            <div class="min-h-[340px] relative">
+                <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1000&q=80"
+                    alt="Fashion collection"
+                    class="absolute inset-0 w-full h-full object-cover">
+            </div>
+
+            <div class="flex flex-col items-start justify-center px-8 py-14 md:p-16 lg:p-24">
+
+                <p class="text-xs tracking-[.3em] uppercase text-white/70">
+                    Limited time collection
+                </p>
+
+                <h2 class="font-display text-4xl lg:text-5xl mt-5 leading-tight">
+                    Less ordinary.<br>More you.
+                </h2>
+
+                <p class="text-white/70 text-sm leading-relaxed mt-5">
+                    Refresh your wardrobe with statement pieces and effortless everyday essentials.
+                </p>
+
+                <a href="#products" onclick="filterProducts('All')"
+                    class="mt-8 bg-white text-brand px-7 py-4 text-sm font-semibold flex items-center gap-8">
+                    Shop the Edit
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+        </section>
+
+        <!-- Newsletter -->
+        <section class="bg-cream py-16 px-5 text-center">
+
+            <p class="uppercase tracking-widest text-xs text-brand mb-4">Stay in the loop</p>
+
+            <h2 class="font-display text-3xl md:text-4xl">Good things in your inbox.</h2>
+
+            <p class="text-sm text-neutral-500 mt-4">
+                Be the first to discover new arrivals and exclusive offers.
+            </p>
+
+            <form onsubmit="subscribe(event)"
+                class="max-w-md mx-auto flex mt-7 border border-neutral-300 bg-white">
+
+                <input type="email" required
+                    placeholder="Your email address"
+                    class="w-full min-w-0 px-4 py-4 outline-none text-sm">
+
+                <button class="bg-brand text-white px-5 md:px-7 text-sm">
+                    Subscribe
+                </button>
+
+            </form>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-neutral-950 text-white pt-14 pb-7">
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 grid grid-cols-2 md:grid-cols-4 gap-10">
+
+            <div class="col-span-2 md:col-span-1">
+                <a href="#" class="font-display text-3xl tracking-widest">ÉLAN.</a>
+                <p class="text-neutral-400 text-sm leading-relaxed mt-4">
+                    Modern essentials for everyday living. Discover fashion that feels uniquely yours.
+                </p>
+            </div>
+
+            <div>
+                <h4 class="font-semibold text-sm mb-5">Shop</h4>
+                <div class="space-y-3 text-sm text-neutral-400">
+                    <a href="#products" onclick="filterProducts('All')" class="block">New Arrivals</a>
+                    <a href="#products" onclick="filterProducts('Women')" class="block">Women</a>
+                    <a href="#products" onclick="filterProducts('Men')" class="block">Men</a>
+                    <a href="#products" onclick="filterProducts('Accessories')" class="block">Accessories</a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-semibold text-sm mb-5">Customer Care</h4>
+                <div class="space-y-3 text-sm text-neutral-400">
+                    <p>Contact Us</p>
+                    <p>Shipping Policy</p>
+                    <p>Returns & Refunds</p>
+                    <p>Frequently Asked Questions</p>
+                </div>
+            </div>
+
+            <div class="col-span-2 md:col-span-1">
+                <h4 class="font-semibold text-sm mb-5">Follow Us</h4>
+                <div class="flex gap-4 text-neutral-400">
+                    <i data-lucide="instagram"></i>
+                    <i data-lucide="facebook"></i>
+                    <i data-lucide="youtube"></i>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 mt-12">
+            <div class="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between gap-3 text-xs text-neutral-500">
+                <p>© 2026 ÉLAN. All rights reserved.</p>
+                <p>Made for modern living.</p>
+            </div>
+        </div>
+
+    </footer>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white border-t md:hidden grid grid-cols-4 py-3">
+
+        <a href="#" class="flex flex-col items-center gap-1 text-brand">
+            <i data-lucide="house" class="w-5 h-5"></i>
+            <span class="text-[10px]">Home</span>
+        </a>
+
+        <a href="#products" onclick="filterProducts('All')" class="flex flex-col items-center gap-1">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <span class="text-[10px]">Shop</span>
+        </a>
+
+        <button onclick="showWishlist()" class="flex flex-col items-center gap-1">
+            <i data-lucide="heart" class="w-5 h-5"></i>
+            <span class="text-[10px]">Wishlist</span>
+        </button>
+
+        <button onclick="openCart()" class="flex flex-col items-center gap-1">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span class="text-[10px]">Bag</span>
+        </button>
+
+    </nav>
+
+    <!-- Cart Overlay -->
+    <div id="overlay" onclick="closeCart()"
+        class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50">
+    </div>
+
+    <!-- Cart Drawer -->
+    <aside id="cartDrawer"
+        class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-white z-[60] translate-x-full transition-transform duration-300 flex flex-col">
