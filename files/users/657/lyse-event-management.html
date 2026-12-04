@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉLYSÉE · Event Management</title>
+  <!-- Tailwind via CDN + custom config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#14181F',
+            cream: '#F9F7F3',
+            brass: '#B08D57',
+            brassLight: '#D9C8A9',
+            surface: '#FFFFFF',
+            mist: '#F1EEE9',
+          },
+          fontFamily: {
+            display: ['"Instrument Serif"', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          borderRadius: {
+            '2xl': '1.5rem',
+            '3xl': '2rem',
+          },
+          boxShadow: {
+            'soft': '0 20px 40px -12px rgba(0,0,0,0.06)',
+            'lift': '0 30px 60px -20px rgba(0,0,0,0.12)',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Instrument Serif + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Lucide icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    /* === Design Tokens === */
+    :root {
+      --ink: #14181F;
+      --ink-soft: #3A4149;
+      --cream: #F9F7F3;
+      --brass: #B08D57;
+      --brass-light: #D9C8A9;
+      --surface: #FFFFFF;
+      --mist: #F1EEE9;
+      --hairline: rgba(20, 24, 31, 0.08);
+      --focus-ring: #B08D57;
+    }
+
+    /* === Base === */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--brass); color: #fff; }
+
+    /* === Typography === */
+    .font-display { font-family: 'Instrument Serif', serif; }
+    .text-balance { text-wrap: balance; }
+    .headline-xl {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(3.2rem, 8vw, 6.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      font-weight: 400;
+    }
+    .headline-lg {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-weight: 400;
+    }
+    .eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: var(--brass);
+    }
+
+    /* === Custom Cursor (desktop only) === */
+    .cursor-dot {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--brass);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    @media (pointer: coarse) { .cursor-dot { display: none; } }
+
+    /* === Buttons === */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--ink);
+      color: #fff;
+      padding: 0.9rem 1.8rem;
+      border-radius: 999px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid transparent;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary:hover {
+      background: #2A303A;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(20, 24, 31, 0.3);
+    }
+    .btn-primary:active { transform: translateY(0) scale(0.98); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: transparent;
+      color: var(--ink);
+      padding: 0.9rem 1.8rem;
+      border-radius: 999px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      border: 1px solid var(--hairline);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      background: rgba(20, 24, 31, 0.03);
+      transform: translateY(-2px);
+    }
+    .btn-secondary:active { transform: translateY(0) scale(0.98); }
+
+    /* === Focus === */
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--cream), 0 0 0 5px var(--focus-ring);
+    }
+
+    /* === Cards === */
+    .card-lux {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 1.5rem;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-lux:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 30px 60px -20px rgba(20, 24, 31, 0.12);
+      border-color: rgba(176, 141, 87, 0.25);
+    }
+
+    /* === Glass === */
+    .glass {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    /* === Reveal Animations === */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* === Marquee === */
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      animation: marquee 30s linear infinite;
+      width: max-content;
+    }
+
+    /* === Split Text (letter reveal) === */
+    .split-line { overflow: hidden; display: block; }
+    .split-word {
+      display: inline-block;
+      transform: translateY(110%);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .split-word.revealed { transform: translateY(0); }
+
+    /* === Form === */
+    .form-field {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 0.9rem;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      color: var(--ink);
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .form-field:focus {
+      outline: none;
+      border-color: var(--brass);
+      box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.15);
+    }
+    .form-field.error { border-color: #C4453B; }
+    .error-msg {
+      font-size: 0.75rem;
+      color: #C4453B;
+      margin-top: 0.3rem;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* === Price Card Highlight === */
+    .price-highlight {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .price-highlight .price-muted { color: rgba(255,255,255,0.6); }
+    .price-highlight .price-feature { color: rgba(255,255,255,0.85); }
+
+    /* === Gallery Hover === */
+    .gallery-item {
+      overflow: hidden;
+      border-radius: 1.25rem;
+      position: relative;
+    }
+    .gallery-item img {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .gallery-item:hover img { transform: scale(1.05); }
+    .gallery-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(20,24,31,0.6), transparent 60%);
+      opacity: 0; transition: opacity 0.4s;
+      display: flex; align-items: flex-end; padding: 1.5rem;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    /* === Nav link === */
+    .nav-link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1.5px;
+      background: var(--brass);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link:hover { color: var(--ink); }
+    .nav-link:hover::after { width: 100%; }
+
+    /* === Mobile menu === */
+    #mobile-menu {
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #mobile-menu.open { transform: translateX(0); }
+
+    /* === Progress bar === */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: var(--brass);
+      z-index: 100;
+      width: 0%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2.5" aria-label="ÉLYSÉE home">
+          <span class="font-display text-2xl tracking-tight">ÉLYSÉE</span>
+          <span class="hidden sm:inline-block text-[0.6rem] tracking-[0.2em] uppercase text-brass font-medium border-l border-hairline pl-2.5">Events</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden lg:flex items-center gap-8" aria-label="Primary">
+          <a href="#services" class="nav-link">Services</a>
+          <a href="#gallery" class="nav-link">Gallery</a>
+          <a href="#packages" class="nav-link">Packages</a>
+          <a href="#testimonials" class="nav-link">Testimonials</a>
+          <a href="#contact" class="nav-link">Contact</a>
+        </nav>
+
+        <!-- Desktop CTA -->
+        <div class="hidden lg:flex items-center gap-3">
+          <a href="#contact" class="btn-primary text-sm">
+            Plan Your Event
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+
+        <!-- Mobile Toggle -->
+        <button id="menuToggle" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-full border border-hairline bg-white/80 backdrop-blur" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobile-menu" class="fixed inset-0 z-[60] bg-cream/95 backdrop-blur-2xl lg:hidden flex flex-col" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+    <div class="flex items-center justify-between h-20 px-6">
+      <span class="font-display text-2xl">ÉLYSÉE</span>
+      <button id="menuClose" class="w-10 h-10 flex items-center justify-center rounded-full border border-hairline" aria-label="Close menu">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <nav class="flex-1 flex flex-col justify-center px-8 gap-2" aria-label="Mobile primary">
+      <a href="#services" class="mobile-nav-link font-display text-4xl py-3 border-b border-hairline/50">Services</a>
+      <a href="#gallery" class="mobile-nav-link font-display text-4xl py-3 border-b border-hairline/50">Gallery</a>
+      <a href="#packages" class="mobile-nav-link font-display text-4xl py-3 border-b border-hairline/50">Packages</a>
+      <a href="#testimonials" class="mobile-nav-link font-display text-4xl py-3 border-b border-hairline/50">Testimonials</a>
+      <a href="#contact" class="mobile-nav-link font-display text-4xl py-3 border-b border-hairline/50">Contact</a>
+    </nav>
+    <div class="p-8">
+      <a href="#contact" class="mobile-nav-link btn-primary w-full justify-center text-base py-4">
+        Plan Your Event
+        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section class="relative min-h-[90vh] flex items-center pt-24 pb-16 overflow-hidden">
+      <!-- Background gradient orb -->
+      <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full opacity-40 blur-[120px] pointer-events-none" style="background: radial-gradient(circle, rgba(176,141,87,0.35), transparent 70%);" aria-hidden="true"></div>
+      <div class="absolute bottom-[-10%] left-[-10%] w-[400px] h-[400px] rounded-full opacity-30 blur-[100px] pointer-events-none" style="background: radial-gradient(circle, rgba(176,141,87,0.25), transparent 70%);" aria-hidden="true"></div>
+
+      <div class="max-w-7xl mx-auto px-6 lg:px-10 w-full relative z-10">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          <!-- Left content -->
+          <div class="lg:col-span-7">
+            <div class="reveal">
+              <span class="eyebrow inline-flex items-center gap-2 mb-6">
+                <span class="w-8 h-px bg-brass inline-block"></span>
+                Bespoke Event Design · Since 2012
+              </span>
+            </div>
+            <h1 class="headline-xl text-balance mb-8">
+              <span class="split-line"><span class="split-word" style="transition-delay:0.05s">Moments</span></span>
+              <span class="split-line"><span class="split-word" style="transition-delay:0.15s">that&nbsp;</span><span class="split-word italic text-brass" style="transition-delay:0.25s">linger</span></span>
+              <span class="split-line"><span class="split-word" style="transition-delay:0.35s">forever.</span></span>
+            </h1>
+            <p class="reveal text-base lg:text-lg text-ink-soft max-w-lg leading-relaxed mb-10" style="transition-delay:0.4s">
+              From intimate private dinners to landmark celebrations, ÉLYSÉE crafts extraordinary events with an exacting eye for detail, atmosphere, and emotion.
+            </p>
+            <div class="reveal flex flex-wrap items-center gap-4" style="transition-delay:0.5s">
+              <a href="#contact" class="btn-primary">
+                Begin Your Journey
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+              <a href="#gallery" class="btn-secondary">
+                View Portfolio
+              </a>
+            </div>
+            <!-- Stats -->
+            <div class="reveal grid grid-cols-3 gap-6 mt-14 pt-8 border-t border-hairline max-w-md" style="transition-delay:0.6s">
+              <div>
+                <div class="font-display text-3xl lg:text-4xl">480+</div>
+                <div class="text-xs text-ink-soft mt-1 tracking-wide">Events Curated</div>
+              </div>
+              <div>
+                <div class="font-display text-3xl lg:text-4xl">12</div>
+                <div class="text-xs text-ink-soft mt-1 tracking-wide">Years of Craft</div>
+              </div>
+              <div>
+                <div class="font-display text-3xl lg:text-4xl">98%</div>
+                <div class="text-xs text-ink-soft mt-1 tracking-wide">Client Return</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right visual -->
+          <div class="lg:col-span-5 relative reveal" style="transition-delay:0.3s">
+            <div class="relative rounded-[2rem] overflow-hidden shadow-lift" style="perspective:1000px;">
+              <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200&auto=format&fit=crop" 
+                   alt="Elegant event table setting with candlelight and florals" 
+                   class="w-full h-[420px] lg:h-[560px] object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-ink/30 to-transparent"></div>
+              <!-- Floating badge -->
+              <div class="absolute bottom-6 left-6 right-6 glass rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <div class="text-xs tracking-widest uppercase text-brass font-medium">Featured</div>
+                  <div class="font-display text-lg text-ink">The Glasshouse Gala</div>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-ink flex items-center justify-center text-white">
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+              </div>
+            </div>
+            <!-- Decorative line -->
+            <div class="absolute -bottom-6 -right-6 w-24 h-24 border border-brass/30 rounded-full -z-10"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SOCIAL PROOF / MARQUEE ===== -->
+    <section class="py-12 border-y border-hairline bg-white/40 overflow-hidden">
+      <div class="marquee-track gap-16 items-center opacity-60">
+        <!-- duplicated set for seamless loop -->
+        <span class="font-display text-xl whitespace-nowrap">VOGUE</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+        <span class="font-display text-xl whitespace-nowrap">HARPER'S BAZAAR</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+        <span class="font-display text-xl whitespace-nowrap">TATLER</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+        <span class="font-display text-xl whitespace-nowrap">CONDÉ NAST</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+        <span class="font-display text-xl whitespace-nowrap">MONOCLE</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+        <span class="font-display text-xl whitespace-nowrap">VOGUE</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+        <span class="font-display text-xl whitespace-nowrap">HARPER'S BAZAAR</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+        <span class="font-display text-xl whitespace-nowrap">TATLER</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+        <span class="font-display text-xl whitespace-nowrap">CONDÉ NAST</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+        <span class="font-display text-xl whitespace-nowrap">MONOCLE</span>
+        <span class="w-1 h-1 rounded-full bg-brass"></span>
+      </div>
+    </section>
+
+    <!-- ===== SERVICES ===== -->
+    <section id="services" class="py-24 lg:py-32">
+      <div class="max-w-7xl mx-auto px-6 lg:px-10">
+        <div class="grid lg:grid-cols-12 gap-12 mb-16">
+          <div class="lg:col-span-5 reveal">
+            <span class="eyebrow mb-4 inline-block">What We Do</span>
+            <h2 class="headline-lg text-balance">Every detail,<br>considered.</h2>
+          </div>
+          <div class="lg:col-span-5 lg:col-start-8 reveal flex items-end">
+            <p class="text-ink-soft leading-relaxed">
+              We don't simply plan events — we compose experiences. From the first sketch to the final farewell, our team orchestrates every element with precision and poetry.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Service 1 -->
+          <div class="card-lux p-8 reveal" style="transition-delay:0.05s">
+            <div class="w-12 h-12 rounded-2xl bg-brass/10 flex items-center justify-center mb-6">
+              <i data-lucide="sparkles" class="w-6 h-6 text-brass"></i>
+            </div>
+            <h3 class="font-display text-2xl mb-3">Weddings</h3>
+            <p class="text-sm text-ink-soft leading-relaxed">Bespoke ceremonies and receptions that reflect your story — from intimate elopements to grand celebrations.</p>
+          </div>
+          <!-- Service 2 -->
+          <div class="card-lux p-8 reveal" style="transition-delay:0.1s">
+            <div class="w-12 h-12 rounded-2xl bg-brass/10 flex items-center justify-center mb-6">
+              <i data-lucide="building-2" class="w-6 h-6 text-brass"></i>
+            </div>
+            <h3 class="font-display text-2xl mb-3">Corporate Events</h3>
+            <p class="text-sm text-ink-soft leading-relaxed">Product launches, galas, and retreats that leave a lasting impression on clients, teams, and industry peers.</p>
+          </div>
+          <!-- Service 3 -->
+          <div class="card-lux p-8 reveal" style="transition-delay:0.15s">
+            <div class="w-12 h-12 rounded-2xl bg-brass/10 flex items-center justify-center mb-6">
+              <i data-lucide="heart" class="w-6 h-6 text-brass"></i>
+            </div>
+            <h3 class="font-display text-2xl mb-3">Private Celebrations</h3>
+            <p class="text-sm text-ink-soft leading-relaxed">Milestone birthdays, anniversaries, and dinners designed with warmth, elegance, and unmistakable character.</p>
+          </div>
+          <!-- Service 4 -->
+          <div class="card-lux p-8 reveal" style="transition-delay:0.2s">
+            <div class="w-12 h-12 rounded-2xl bg-brass/10 flex items-center justify-center mb-6">
+              <i data-lucide="palette" class="w-6 h-6 text-brass"></i>
+            </div>
+            <h3 class="font-display text-2xl mb-3">Design & Styling</h3>
+            <p class="text-sm text-ink-soft leading-relaxed">Florals, lighting, tableware, and spatial design — a cohesive aesthetic that feels effortless and deeply personal.</p>
+          </div>
+          <!-- Service 5 -->
+          <div class="card-lux p-8 reveal" style="transition-delay:0.25s">
+            <div class="w-12 h-12 rounded-2xl bg-brass/10 flex items-center justify-center mb-6">
+              <i data-lucide="music" class="w-6 h-6 text-brass"></i>
+            </div>
+            <h3 class="font-display text-2xl mb-3">Entertainment</h3>
+            <p class="text-sm text-ink-soft leading-relaxed">Curated performances, live music, and immersive experiences tailored to the rhythm of your event.</p>
+          </div>
+          <!-- Service 6 -->
+          <div class="card-lux p-8 reveal" style="transition-delay:0.3s">
+            <div class="w-12 h-12 rounded-2xl bg-brass/10 flex items-center justify-center mb-6">
+              <i data-lucide="map-pin" class="w-6 h-6 text-brass"></i>
+            </div>
+            <h3 class="font-display text-2xl mb-3">Venue Sourcing</h3>
+            <p class="text-sm text-ink-soft leading-relaxed">Access to a private network of exceptional spaces — from hidden gardens to historic estates.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== GALLERY ===== -->
+    <section id="gallery" class="py-24 lg:py-32 bg-white/50 border-y border-hairline">
+      <div class="max-w-7xl mx-auto px-6 lg:px-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 reveal">
+          <div>
+            <span class="eyebrow mb-4 inline-block">Selected Work</span>
+            <h2 class="headline-lg">A glimpse of<br>the extraordinary.</h2>
+          </div>
+          <a href="#contact" class="btn-secondary self-start lg:self-auto">
+            Request Full Portfolio
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+          <!-- Tall left -->
+          <div class="gallery-item md:row-span-2 h-[300px] md:h-full reveal" style="transition-delay:0.05s">
+            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=800&auto=format&fit=crop" alt="Elegant wedding reception with hanging lights">
+            <div class="gallery-overlay"><span class="text-white font-display text-xl">The Glasshouse Gala</span></div>
+          </div>
+          <!-- Top right 1 -->
+          <div class="gallery-item h-[220px] reveal" style="transition-delay:0.1s">
+            <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?q=80&w=800&auto=format&fit=crop" alt="Outdoor dinner party with string lights">
+            <div class="gallery-overlay"><span class="text-white font-display text-lg">Garden Soirée</span></div>
+          </div>
+          <!-- Top right 2 -->
+          <div class="gallery-item h-[220px] reveal" style="transition-delay:0.15s">
+            <img src="https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?q=80&w=800&auto=format&fit=crop" alt="Luxury table setting with florals">
+            <div class="gallery-overlay"><span class="text-white font-display text-lg">The Ivory Dinner</span></div>
+          </div>
+          <!-- Top right 3 -->
+          <div class="gallery-item h-[220px] reveal" style="transition-delay:0.2s">
+            <img src="https://images.unsplash.com/photo-1505236858219-8359eb29e329?q=80&w=800&auto=format&fit=crop" alt="Concert stage with dramatic lighting">
+            <div class="gallery-overlay"><span class="text-white font-display text-lg">Noir Launch</span></div>
+          </div>
+          <!-- Bottom right 1 -->
+          <div class="gallery-item h-[220px] reveal" style="transition-delay:0.25s">
+            <img src="https://images.unsplash.com/photo-1478146896981-b80fe463b330?q=80&w=800&auto=format&fit=crop" alt="Champagne glasses at a celebration">
+            <div class="gallery-overlay"><span class="text-white font-display text-lg">Golden Hour</span></div>
+          </div>
+          <!-- Bottom right 2 -->
+          <div class="gallery-item h-[220px] reveal" style="transition-delay:0.3s">
+            <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?q=80&w=800&auto=format&fit=crop" alt="Beautifully decorated event space">
+            <div class="gallery-overlay"><span class="text-white font-display text-lg">The Atrium</span></div>
+          </div>
+          <!-- Bottom right 3 -->
+          <div class="gallery-item h-[220px] reveal" style="transition-delay:0.35s">
+            <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=800&auto=format&fit=crop" alt="Crowd celebrating at an event">
+            <div class="gallery-overlay"><span class="text-white font-display text-lg">Midnight Ball</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PACKAGES ===== -->
+    <section id="packages" class="py-24 lg:py-32">
+      <div class="max-w-7xl mx-auto px-6 lg:px-10">
+        <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+          <span class="eyebrow mb-4 inline-block">Investment</span>
+          <h2 class="headline-lg mb-4">Tailored to your vision</h2>
+          <p class="text-ink-soft leading-relaxed">Every event is unique. Our packages provide a starting point, with the flexibility to design something entirely your own.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 lg:gap-8 items-start">
+          <!-- Essential -->
+          <div class="card-lux p-8 reveal" style="transition-delay:0.05s">
+            <div class="flex items-center justify-between mb-6">
+              <span class="eyebrow">Essential</span>
+              <i data-lucide="leaf" class="w-5 h-5 text-brass"></i>
+            </div>
+            <div class="mb-6">
+              <span class="font-display text-4xl">$8,500</span>
+              <span class="text-sm text-ink-soft ml-1">starting</span>
+            </div>
+            <p class="text-sm text-ink-soft mb-8 leading-relaxed">For intimate gatherings of up to 50 guests who value thoughtful, refined simplicity.</p>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-start gap-3 text-sm"><i data-lucide="check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>Venue consultation</li>
+              <li class="flex items-start gap-3 text-sm"><i data-lucide="check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>Event design concept</li>
+              <li class="flex items-start gap-3 text-sm"><i data-lucide="check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>Vendor coordination</li>
+              <li class="flex items-start gap-3 text-sm"><i data-lucide="check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>Day-of management</li>
+            </ul>
+            <a href="#contact" class="btn-secondary w-full justify-center">Enquire</a>
+          </div>
+
+          <!-- Signature (highlighted) -->
+          <div class="price-highlight card-lux p-8 reveal relative" style="transition-delay:0.1s">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brass text-white text-[0.65rem] tracking-widest uppercase px-4 py-1.5 rounded-full font-medium">Most Chosen</div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="eyebrow text-brass-light">Signature</span>
+              <i data-lucide="crown" class="w-5 h-5 text-brass-light"></i>
+            </div>
+            <div class="mb-6">
+              <span class="font-display text-4xl text-white">$18,000</span>
+              <span class="text-sm price-muted ml-1">starting</span>
+            </div>
+            <p class="text-sm price-muted mb-8 leading-relaxed">Our most comprehensive offering for celebrations of 100–250 guests, with full creative direction.</p>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-start gap-3 text-sm price-feature"><i data-lucide="check" class="w-4 h-4 text-brass-light mt-0.5 shrink-0"></i>Full event design & styling</li>
+              <li class="flex items-start gap-3 text-sm price-feature"><i data-lucide="check" class="w-4 h-4 text-brass-light mt-0.5 shrink-0"></i>Dedicated event director</li>
+              <li class="flex items-start gap-3 text-sm price-feature"><i data-lucide="check" class="w-4 h-4 text-brass-light mt-0.5 shrink-0"></i>Premium vendor sourcing</li>
+              <li class="flex items-start gap-3 text-sm price-feature"><i data-lucide="check" class="w-4 h-4 text-brass-light mt-0.5 shrink-0"></i>Custom lighting & floral design</li>
+              <li class="flex items-start gap-3 text-sm price-feature"><i data-lucide="check" class="w-4 h-4 text-brass-light mt-0.5 shrink-0"></i>Guest experience curation</li>
+            </ul>
+            <a href="#contact" class="btn-primary w-full justify-center bg-brass hover:bg-[#9a7a49] text-white">Enquire</a>
+          </div>
+
+          <!-- Bespoke -->
+          <div class="card-lux p-8 reveal" style="transition-delay:0.15s">
+            <div class="flex items-center justify-between mb-6">
+              <span class="eyebrow">Bespoke</span>
+              <i data-lucide="gem" class="w-5 h-5 text-brass"></i>
+            </div>
+            <div class="mb-6">
+              <span class="font-display text-4xl">Custom</span>
+            </div>
+            <p class="text-sm text-ink-soft mb-8 leading-relaxed">A fully bespoke commission for landmark events, multi-day celebrations, or international gatherings.</p>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-start gap-3 text-sm"><i data-lucide="check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>Everything in Signature</li>
+              <li class="flex items-start gap-3 text-sm"><i data-lucide="check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>Multi-day coordination</li>
+              <li class="flex items-start gap-3 text-sm"><i data-lucide="check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>Destination venue sourcing</li>
+              <li class="flex items-start gap-3 text-sm"><i data-lucide="check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>Bespoke entertainment & activations</li>
+              <li class="flex items-start gap-3 text-sm"><i data-lucide="check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>Private concierge service</li>
+            </ul>
+            <a href="#contact" class="btn-secondary w-full justify-center">Enquire</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TESTIMONIALS ===== -->
+    <section id="testimonials" class="py-24 lg:py-32 bg-white/50 border-y border-hairline">
+      <div class="max-w-7xl mx-auto px-6 lg:px-10">
+        <div class="grid lg:grid-cols-12 gap-12 items-start">
+          <div class="lg:col-span-4 reveal">
+            <span class="eyebrow mb-4 inline-block">Kind Words</span>
+            <h2 class="headline-lg mb-6">Trusted by<br>the discerning.</h2>
+            <p class="text-ink-soft leading-relaxed mb-8">Our clients return not for what we do, but for how they feel on the night — held, delighted, and entirely at ease.</p>
+            <div class="flex items-center gap-2 text-brass">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <span class="text-xs text-ink-soft ml-2">5.0 · 74 reviews</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 grid sm:grid-cols-2 gap-5">
+            <!-- Testimonial 1 -->
+            <div class="card-lux p-7 reveal" style="transition-delay:0.05s">
+              <i data-lucide="quote" class="w-6 h-6 text-brass/40 mb-4"></i>
+              <p class="text-sm leading-relaxed mb-6 text-ink-soft">"ÉLYSÉE transformed our vision into something we couldn't have imagined. Every detail felt intentional, yet nothing felt overdone. Our guests are still talking about it."</p>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-mist flex items-center justify-center font-display text-sm">SM</div>
+                <div>
+                  <div class="text-sm font-medium">Sophie & Marcus</div>
+                  <div class="text-xs text-ink-soft">Wedding · Cotswolds</div>
+                </div>
+              </div>
+            </div>
+            <!-- Testimonial 2 -->
+            <div class="card-lux p-7 reveal" style="transition-delay:0.1s">
+              <i data-lucide="quote" class="w-6 h-6 text-brass/40 mb-4"></i>
+              <p class="text-sm leading-relaxed mb-6 text-ink-soft">"Working with the team was effortless. They understood our brand better than we did, and the launch event exceeded every KPI we set."</p>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-mist flex items-center justify-center font-display text-sm">JR</div>
+                <div>
+                  <div class="text-sm font-medium">James R.</div>
+                  <div class="text-xs text-ink-soft">Product Launch · London</div>
+                </div>
+              </div>
+            </div>
+            <!-- Testimonial 3 -->
+            <div class="card-lux p-7 reveal" style="transition-delay:0.15s">
+              <i data-lucide="quote" class="w-6 h-6 text-brass/40 mb-4"></i>
+              <p class="text-sm leading-relaxed mb-6 text-ink-soft">"The most calm, considered event partner I've ever worked with. They held every thread so we could simply enjoy the evening."</p>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-mist flex items-center justify-center font-display text-sm">AL</div>
+                <div>
+                  <div class="text-sm font-medium">Amara L.</div>
+                  <div class="text-xs text-ink-soft">50th Birthday · Provence</div>
+                </div>
+              </div>
+            </div>
+            <!-- Testimonial 4 -->
+            <div class="card-lux p-7 reveal" style="transition-delay:0.2s">
+              <i data-lucide="quote" class="w-6 h-6 text-brass/40 mb-4"></i>
+              <p class="text-sm leading-relaxed mb-6 text-ink-soft">"Understated luxury, executed flawlessly. The design was so personal — it felt like us, but elevated."</p>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-mist flex items-center justify-center font-display text-sm">EK</div>
+                <div>
+                  <div class="text-sm font-medium">Elena & Kit</div>
+                  <div class="text-xs text-ink-soft">Anniversary Dinner · Paris</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA BANNER ===== -->
+    <section class="py-20 lg:py-28">
+      <div class="max-w-7xl mx-auto px-6 lg:px-10">
+        <div class="relative rounded-[2rem] overflow-hidden bg-ink text-white p-10 lg:p-20 text-center reveal">
+          <!-- subtle gradient -->
+          <div class="absolute inset-0 opacity-20 pointer-events-none" style="background: radial-gradient(circle at 70% 30%, rgba(176,141,87,0.5), transparent 60%);" aria-hidden="true"></div>
+          <div class="relative z-10 max-w-2xl mx-auto">
+            <span class="eyebrow text-brass-light mb-4 inline-block">Let's Create</span>
+            <h2 class="headline-lg text-white mb-6">Your event,<br>beautifully told.</h2>
+            <p class="text-white/70 leading-relaxed mb-10">Tell us what you're imagining. We'll take care of the rest — with discretion, craft, and a little bit of magic.</p>
+            <a href="#contact" class="btn-primary bg-brass hover:bg-[#9a7a49] text-white mx-auto">
+              Start the Conversation
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT / FOOTER ===== -->
+    <footer id="contact" class="bg-white border-t border-hairline pt-20 pb-10">
+      <div class="max-w-7xl mx-auto px-6 lg:px-10">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
+          <!-- Left: Brand + form -->
+          <div class="lg:col-span-7">
+            <span class="font-display text-2xl">ÉLYSÉE</span>
+            <p class="text-sm text-ink-soft leading-relaxed mt-4 mb-8 max-w-md">
+              An event design studio crafting moments of quiet luxury. London · Paris · Worldwide.
+            </p>
+
+            <!-- Enquiry Form -->
+            <form id="enquiryForm" class="space-y-4 max-w-lg" novalidate>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="name" class="sr-only">Full name</label>
+                  <input type="text" id="name" name="name" placeholder="Full name" class="form-field" autocomplete="name">
+                  <div class="error-msg" id="nameError">Please enter your name</div>
+                </div>
+                <div>
+                  <label for="email" class="sr-only">Email address</label>
+                  <input type="email" id="email" name="email" placeholder="Email address" class="form-field" autocomplete="email">
+                  <div class="error-msg" id="emailError">Please enter a valid email</div>
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="phone" class="sr-only">Phone</label>
+                  <input type="tel" id="phone" name="phone" placeholder="Phone (optional)" class="form-field" autocomplete="tel">
+                </div>
+                <div>
+                  <label for="date" class="sr-only">Event date</label>
+                  <input type="date" id="date" name="date" class="form-field" style="color:var(--ink-soft);">
+                </div>
+              </div>
+              <div>
+                <label for="message" class="sr-only">Tell us about your event</label>
+                <textarea id="message" name="message" rows="3" placeholder="Tell us about your event..." class="form-field resize-none"></textarea>
+                <div class="error-msg" id="messageError">Please tell us a little about your event</div>
+              </div>
+              <button type="submit" class="btn-primary w-full justify-center">
+                Send Enquiry
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+              <!-- TODO: connect form action to backend endpoint -->
+              <p id="formSuccess" class="text-sm text-green-700 hidden">Thank you — we'll be in touch shortly.</p>
+            </form>
+          </div>
+
+          <!-- Right: Links + info -->
+          <div class="lg:col-span-4 lg:col-start-9 grid grid-cols-2 gap-8">
+            <div>
+              <h3 class="text-xs tracking-widest uppercase text-ink-soft mb-4">Explore</h3>
+              <ul class="space-y-2.5 text-sm">
+                <li><a href="#services" class="text-ink-soft hover:text-ink transition-colors">Services</a></li>
+                <li><a href="#gallery" class="text-ink-soft hover:text-ink transition-colors">Gallery</a></li>
+                <li><a href="#packages" class="text-ink-soft hover:text-ink transition-colors">Packages</a></li>
+                <li><a href="#testimonials" class="text-ink-soft hover:text-ink transition-colors">Testimonials</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="text-xs tracking-widest uppercase text-ink-soft mb-4">Connect</h3>
+              <ul class="space-y-2.5 text-sm">
+                <li><a href="#" class="text-ink-soft hover:text-ink transition-colors inline-flex items-center gap-1.5"><i data-lucide="instagram" class="w-3.5 h-3.5"></i>Instagram</a></li>
+                <li><a href="#" class="text-ink-soft hover:text-ink transition-colors inline-flex items-center gap-1.5"><i data-lucide="facebook" class="w-3.5 h-3.5"></i>Facebook</a></li>
+                <li><a href="#" class="text-ink-soft hover:text-ink transition-colors inline-flex items-center gap-1.5"><i data-lucide="linkedin" class="w-3.5 h-3.5"></i>LinkedIn</a></li>
+                <li><a href="mailto:hello@elysee-events.com" class="text-ink-soft hover:text-ink transition-colors inline-flex items-center gap-1.5"><i data-lucide="mail" class="w-3.5 h-3.5"></i>Email</a></li>
+              </ul>
+            </div>
+            <div class="col-span-2 mt-4">
+              <div class="text-sm text-ink-soft">hello@elysee-events.com</div>
+              <div class="text-sm text-ink-soft">+44 (0)20 7946 0123</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div class="border-t border-hairline pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs text-ink-soft">© 2025 ÉLYSÉE Events. All rights reserved.</p>
+          <div class="flex items-center gap-6">
+            <a href="#" class="text-xs text-ink-soft hover:text-ink transition-colors">Privacy</a>
+            <a href="#" class="text-xs text-ink-soft hover:text-ink transition-colors">Terms</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // === Lucide icons ===
+    lucide.createIcons();
+
+    // === Custom cursor ===
+    const cursor = document.getElementById('cursorDot');
+    if (window.matchMedia('(pointer: fine)').matches) {
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+      });
+      // Hover scale on interactive elements
+      document.querySelectorAll('a, button, input, textarea').forEach(el => {
+        el.addEventListener('mouseenter', () => { cursor.style.width = '24px'; cursor.style.height = '24px'; });
+        el.addEventListener('mouseleave', () => { cursor.style.width = '8px'; cursor.style.height = '8px'; });
+      });
+    }
+
+    // === Scroll progress ===
+    const progress = document.getElementById('scrollProgress');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = (window.scrollY / h) * 100 + '%';
+    }, { passive: true });
+
+    // === Header scroll state ===
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) {
+        header.classList.add('glass');
+        header.querySelector('.flex').classList.add('h-16');
+        header.querySelector('.flex').classList.remove('h-20');
+      } else {
+        header.classList.remove('glass');
+        header.querySelector('.flex').classList.add('h-20');
+        header.querySelector('.flex').classList.remove('h-16');
+      }
+    }, { passive: true });
+
+    // === Mobile menu ===
+    const menuToggle = document.getElementById('menuToggle');
+    const menuClose = document.getElementById('menuClose');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+    function openMenu() {
+      mobileMenu.classList.add('open');
+      menuToggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMenu() {
+      mobileMenu.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+    menuToggle.addEventListener('click', openMenu);
+    menuClose.addEventListener('click', closeMenu);
+    mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+    // === Split text hero reveal ===
+    window.addEventListener('load', () => {
+      document.querySelectorAll('.split-word').forEach(el => {
+        el.classList.add('revealed');
+      });
+    });
+
+    // === GSAP ScrollTrigger reveals ===
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 85%',
+        onEnter: () => el.classList.add('visible'),
+        once: true,
+      });
+    });
+
+    // Subtle parallax on hero image
+    gsap.to('.lg\\:col-span-5 img', {
+      yPercent: 8,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.lg\\:col-span-5',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true,
+      }
+    });
+
+    // === Form validation + submission ===
+    const form = document.getElementById('enquiryForm');
+    const successMsg = document.getElementById('formSuccess');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('name');
+      const email = document.getElementById('email');
+      const message = document.getElementById('message');
+      const nameError = document.getElementById('nameError');
+      const emailError = document.getElementById('emailError');
+      const messageError = document.getElementById('messageError');
+      
+      let valid = true;
+
+      // Reset
+      [name, email, message].forEach(f => f.classList.remove('error'));
+      [nameError, emailError, messageError].forEach(e => e.classList.remove('show'));
+
+      if (!name.value.trim()) {
+        name.classList.add('error'); nameError.classList.add('show'); valid = false;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email.value.trim())) {
+        email.classList.add('error'); emailError.classList.add('show'); valid = false;
+      }
+      if (!message.value.trim()) {
+        message.classList.add('error'); messageError.classList.add('show'); valid = false;
+      }
+
+      if (!valid) return;
+
+      const formData = {
+        name: name.value.trim(),
+        email: email.value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        date: document.getElementById('date').value,
+        message: message.value.trim()
+      };
+
+      try {
+        // TODO: connect form action to backend endpoint
+        // Simulated success (replace with actual fetch to /submit)
+        await new Promise(r => setTimeout(r, 800));
+        form.reset();
+        successMsg.classList.remove('hidden');
+        setTimeout(() => successMsg.classList.add('hidden'), 5000);
+      } catch (err) {
+        alert('Something went wrong. Please try again.');
+      }
+    });
+
+    // Real submission example (commented out per spec, left for client):
+    /*
+    fetch('submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({
+        url: window.location.host,
+        table: 'enquiries',
+        data: formData
+      })
+    });
+    */
+
+    // === Smooth anchor scroll (already CSS, but ensure offset for fixed header) ===
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+        const target = document.querySelector(targetId);
+        if (target) {
+          e.preventDefault();
+          const offset = 80;
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
