@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vipin — Designer & Creative Developer</title>
+  <meta name="description" content="Vipin is a designer and creative developer crafting refined digital experiences for brands that value craft, clarity, and considered detail." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            paper: '#F4F0E8',
+            ink: '#141311',
+            graphite: '#3A3733',
+            stone: '#8A857B',
+            brass: '#B8894A',
+            brassLight: '#D4A96A',
+          },
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          letterSpacing: {
+            tightest: '-0.045em',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* === Design Tokens === */
+    :root {
+      --cream: #FAF7F2;
+      --paper: #F4F0E8;
+      --ink: #141311;
+      --graphite: #3A3733;
+      --stone: #8A857B;
+      --brass: #B8894A;
+      --brass-light: #D4A96A;
+      --hairline: rgba(20, 19, 17, 0.10);
+      --focus: #B8894A;
+    }
+
+    /* === Base === */
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--brass); color: #fff; }
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--focus);
+      border-radius: 6px;
+    }
+
+    .font-serif { font-family: 'Instrument Serif', Georgia, serif; font-feature-settings: 'liga' 1; }
+
+    /* === Grain / Texture === */
+    .grain::before {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* === Ambient Glows === */
+    .glow {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-brass { background: radial-gradient(circle, rgba(184,137,74,0.22), transparent 70%); }
+    .glow-sand  { background: radial-gradient(circle, rgba(212,169,106,0.16), transparent 70%); }
+
+    /* === Buttons === */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      font-weight: 500; font-size: 0.875rem; letter-spacing: 0.01em;
+      padding: 0.9rem 1.6rem; border-radius: 999px;
+      transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s, background 0.3s, color 0.3s, border-color 0.3s;
+      will-change: transform;
+    }
+    .btn-primary {
+      background: var(--ink); color: var(--cream);
+      box-shadow: 0 1px 2px rgba(20,19,17,0.18), 0 8px 24px -12px rgba(20,19,17,0.5);
+    }
+    .btn-primary:hover { background: var(--brass); box-shadow: 0 12px 32px -10px rgba(184,137,74,0.55); transform: translateY(-2px); }
+    .btn-primary:active { transform: translateY(0) scale(0.98); }
+    .btn-ghost {
+      background: transparent; color: var(--ink);
+      border: 1px solid var(--hairline);
+    }
+    .btn-ghost:hover { border-color: var(--ink); background: var(--paper); transform: translateY(-2px); }
+    .btn-ghost:active { transform: translateY(0) scale(0.98); }
+
+    /* === Nav === */
+    .nav-shell {
+      transition: background 0.35s ease, backdrop-filter 0.35s, border-color 0.35s, padding 0.35s ease;
+    }
+    .nav-shell.scrolled {
+      background: rgba(250,247,242,0.78);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .nav-link {
+      position: relative; color: var(--graphite); font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    .nav-link::after {
+      content: ''; position: absolute; left: 0; bottom: -6px; height: 1px; width: 0;
+      background: var(--brass); transition: width 0.3s cubic-bezier(0.22,1,0.36,1);
+    }
+    .nav-link:hover { color: var(--ink); }
+    .nav-link:hover::after { width: 100%; }
+
+    /* === Hero Text Reveal === */
+    .reveal-line { overflow: hidden; display: block; }
+    .reveal-line > span {
+      display: inline-block;
+      transform: translateY(110%);
+      animation: lineUp 1.05s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    .reveal-line:nth-child(1) > span { animation-delay: 0.15s; }
+    .reveal-line:nth-child(2) > span { animation-delay: 0.30s; }
+    .reveal-line:nth-child(3) > span { animation-delay: 0.45s; }
+    @keyframes lineUp { to { transform: translateY(0); } }
+
+    /* === Section Reveal (JS-driven) === */
+    [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(0.22,1,0.36,1), transform 0.9s cubic-bezier(0.22,1,0.36,1); }
+    [data-reveal].is-visible { opacity: 1; transform: none; }
+
+    /* === Marquee === */
+    .marquee { display: flex; overflow: hidden; white-space: nowrap; }
+    .marquee-track { display: inline-flex; gap: 3rem; animation: marquee 32s linear infinite; padding-right: 3rem; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* === Card === */
+    .card-hover {
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s, border-color 0.4s;
+      will-change: transform;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px -24px rgba(20,19,17,0.30);
+      border-color: rgba(184,137,74,0.4);
+    }
+
+    /* === 3D Tilt === */
+    .tilt { transform-style: preserve-3d; transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); }
+    .tilt-inner { transform: translateZ(30px); }
+
+    /* === Mobile Menu === */
+    #mobileMenu {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0.22,1,0.36,1), opacity 0.35s;
+      opacity: 0;
+    }
+    #mobileMenu.open { max-height: 520px; opacity: 1; }
+
+    /* === Form === */
+    .field {
+      width: 100%; background: transparent; border: 1px solid var(--hairline);
+      border-radius: 12px; padding: 0.85rem 1rem; font-size: 0.9rem; color: var(--ink);
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    .field::placeholder { color: var(--stone); }
+    .field:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 3px rgba(184,137,74,0.15); background: #fff; }
+    .field.error { border-color: #C0392B; box-shadow: 0 0 0 3px rgba(192,57,43,0.12); }
+    .field-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--stone); font-weight: 600; }
+
+    /* === Cursor dot (desktop) === */
+    .cursor-dot {
+      position: fixed; top: 0; left: 0; width: 8px; height: 8px; border-radius: 999px;
+      background: var(--brass); pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%); transition: width 0.25s, height 0.25s, opacity 0.3s;
+      mix-blend-mode: multiply; opacity: 0;
+    }
+    @media (hover: hover) and (pointer: fine) { .cursor-dot { opacity: 0.7; } }
+    .cursor-dot.grow { width: 40px; height: 40px; opacity: 0.25; }
+
+    /* === Floating blobs in hero === */
+    @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+    .floaty { animation: floatY 7s ease-in-out infinite; }
+    .floaty-slow { animation: floatY 10s ease-in-out infinite; }
+
+    /* === Prefers Reduced Motion === */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+      .reveal-line > span { transform: none; }
+    }
+
+    /* === Image treatments === */
+    .img-frame { position: relative; overflow: hidden; border-radius: 1.5rem; }
+    .img-frame img { transition: transform 0.9s cubic-bezier(0.22,1,0.36,1); }
+    .img-frame:hover img { transform: scale(1.06); }
+  </style>
+</head>
+<body class="grain antialiased">
+
+  <!-- Cursor -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- ================= NAV ================= -->
+  <header class="nav-shell fixed top-0 inset-x-0 z-50 py-3 sm:py-4" id="siteNav">
+    <nav class="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-4" aria-label="Primary">
+      <a href="#top" class="flex items-center gap-2 group shrink-0" aria-label="Vipin — home">
+        <span class="w-8 h-8 rounded-full bg-ink text-cream grid place-items-center font-serif text-lg leading-none transition-transform duration-300 group-hover:rotate-[-12deg]">V</span>
+        <span class="font-serif text-xl tracking-tight">vipin.</span>
+      </a>
+
+      <ul class="hidden md:flex items-center gap-8 text-sm">
+        <li><a href="#work" class="nav-link">Work</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#services" class="nav-link">Services</a></li>
+        <li><a href="#process" class="nav-link">Process</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#contact" class="btn btn-primary !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-sm hidden sm:inline-flex">
+          Let's talk
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <button id="menuToggle" class="md:hidden w-10 h-10 grid place-items-center rounded-full border border-[color:var(--hairline)] bg-white/60" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg id="menuIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="md:hidden px-5 sm:px-8" aria-hidden="true">
+      <ul class="mt-3 rounded-2xl bg-white/90 backdrop-blur-xl border border-[color:var(--hairline)] p-2 shadow-lg">
+        <li><a href="#work" class="block px-4 py-3 rounded-xl text-graphite hover:bg-paper hover:text-ink transition">Work</a></li>
+        <li><a href="#about" class="block px-4 py-3 rounded-xl text-graphite hover:bg-paper hover:text-ink transition">About</a></li>
+        <li><a href="#services" class="block px-4 py-3 rounded-xl text-graphite hover:bg-paper hover:text-ink transition">Services</a></li>
+        <li><a href="#process" class="block px-4 py-3 rounded-xl text-graphite hover:bg-paper hover:text-ink transition">Process</a></li>
+        <li><a href="#contact" class="block px-4 py-3 rounded-xl text-graphite hover:bg-paper hover:text-ink transition">Contact</a></li>
+        <li class="p-2"><a href="#contact" class="btn btn-primary w-full">Start a project</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ================= HERO ================= -->
+    <section class="relative overflow-hidden pt-32 sm:pt-40 pb-20 sm:pb-28">
+      <div class="glow glow-brass w-[520px] h-[520px] -top-40 -right-32"></div>
+      <div class="glow glow-sand w-[420px] h-[420px] top-40 -left-40 floaty-slow"></div>
+
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 relative">
+        <div class="grid lg:grid-cols-12 gap-10 items-end">
+          <div class="lg:col-span-8">
+            <p class="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-stone font-semibold mb-6">
+              <span class="w-6 h-[1px] bg-brass"></span>
+              Independent Designer · Creative Developer
+            </p>
+            <h1 class="font-serif text-[clamp(3rem,9vw,7.5rem)] leading-[0.92] tracking-tightest">
+              <span class="reveal-line"><span>Designing</span></span>
+              <span class="reveal-line"><span>quiet, considered</span></span>
+              <span class="reveal-line"><span><em class="italic text-brass">experiences.</em></span></span>
+            </h1>
+            <p class="mt-8 max-w-xl text-graphite text-base sm:text-lg leading-relaxed" data-reveal>
+              I'm Vipin — a designer and front-end developer who helps founders and studios
+              build brands and interfaces that feel inevitable. Ten years of craft, one obsession:
+              clarity.
+            </p>
+            <div class="mt-10 flex flex-col sm:flex-row gap-3" data-reveal>
+              <a href="#work" class="btn btn-primary">
+                View selected work
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a href="#contact" class="btn btn-ghost">Book a call</a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4" data-reveal>
+            <div class="relative rounded-3xl overflow-hidden border border-[color:var(--hairline)] shadow-[0_30px_80px_-40px_rgba(20,19,17,0.5)] tilt floaty" id="heroCard">
+              <div class="aspect-[4/5] bg-gradient-to-br from-paper via-cream to-[#EFE7D8] relative">
+                <div class="absolute inset-0 grid place-items-center">
+                  <div class="text-center px-8 tilt-inner">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-ink text-cream grid place-items-center font-serif text-4xl mb-5">V</div>
+                    <p class="font-serif text-3xl text-ink leading-tight">Craft over<br/>volume.</p>
+                    <p class="mt-4 text-xs uppercase tracking-[0.22em] text-stone">Est. 2015 · India</p>
+                  </div>
+                </div>
+                <div class="absolute -bottom-16 -right-16 w-52 h-52 rounded-full bg-brass/15 blur-2xl"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="mt-16 sm:mt-24 grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-10 border-t border-[color:var(--hairline)] pt-10" data-reveal>
+          <div>
+            <div class="font-serif text-4xl sm:text-5xl">10<span class="text-brass">+</span></div>
+            <p class="text-xs uppercase tracking-[0.16em] text-stone mt-2">Years of practice</p>
+          </div>
+          <div>
+            <div class="font-serif text-4xl sm:text-5xl">68</div>
+            <p class="text-xs uppercase tracking-[0.16em] text-stone mt-2">Projects shipped</p>
+          </div>
+          <div>
+            <div class="font-serif text-4xl sm:text-5xl">24</div>
+            <p class="text-xs uppercase tracking-[0.16em] text-stone mt-2">Brands partnered</p>
+          </div>
+          <div>
+            <div class="font-serif text-4xl sm:text-5xl">4.9<span class="text-brass">/5</span></div>
+            <p class="text-xs uppercase tracking-[0.16em] text-stone mt-2">Client rating</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MARQUEE ================= -->
+    <section class="border-y border-[color:var(--hairline)] py-5 bg-paper/60">
+      <div class="marquee">
+        <div class="marquee-track font-serif text-2xl sm:text-3xl text-graphite/70">
+          <span>Editorial design</span><span aria-hidden="true">·</span>
+          <span>Product interfaces</span><span aria-hidden="true">·</span>
+          <span>Brand systems</span><span aria-hidden="true">·</span>
+          <span>Motion & interactivity</span><span aria-hidden="true">·</span>
+          <span>Editorial design</span><span aria-hidden="true">·</span>
+          <span>Product interfaces</span><span aria-hidden="true">·</span>
+          <span>Brand systems</span><span aria-hidden="true">·</span>
+          <span>Motion & interactivity</span><span aria-hidden="true">·</span>
+        </div>
+        <div class="marquee-track font-serif text-2xl sm:text-3xl text-graphite/70" aria-hidden="true">
+          <span>Editorial design</span><span aria-hidden="true">·</span>
+          <span>Product interfaces</span><span aria-hidden="true">·</span>
+          <span>Brand systems</span><span aria-hidden="true">·</span>
+          <span>Motion & interactivity</span><span aria-hidden="true">·</span>
+          <span>Editorial design</span><span aria-hidden="true">·</span>
+          <span>Product interfaces</span><span aria-hidden="true">·</span>
+          <span>Brand systems</span><span aria-hidden="true">·</span>
+          <span>Motion & interactivity</span><span aria-hidden="true">·</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= WORK ================= -->
+    <section id="work" class="relative py-20 sm:py-32">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14" data-reveal>
+          <div>
+            <p class="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-stone font-semibold mb-4">
+              <span class="w-6 h-[1px] bg-brass"></span> Selected Work
+            </p>
+            <h2 class="font-serif text-5xl sm:text-7xl leading-[0.95] tracking-tightest max-w-2xl">
+              A small body of<br/>considered work.
+            </h2>
+          </div>
+          <p class="text-graphite max-w-sm text-sm leading-relaxed">
+            Rather than chase volume, I partner with a handful of teams a year — deep engagement,
+            deliberate outcomes, work that holds up.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
+          <!-- Project 1 -->
+          <article class="card-hover rounded-3xl overflow-hidden border border-[color:var(--hairline)] bg-white" data-reveal>
+            <div class="img-frame rounded-none aspect-[16/11]">
+              <div class="w-full h-full bg-gradient-to-br from-[#E8E1D2] via-[#F2EDE3] to-[#DCD2BF] relative">
+                <div class="absolute inset-0 grid place-items-center">
+                  <div class="text-center">
+                    <p class="font-serif text-6xl text-ink/70">Aurora</p>
+                    <p class="mt-2 text-xs uppercase tracking-[0.2em] text-ink/50">Brand & Web</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="p-6 sm:p-8">
+              <div class="flex items-center justify-between gap-4 mb-3">
+                <span class="text-xs uppercase tracking-[0.16em] text-stone font-semibold">Brand Identity · 2024</span>
+                <svg class="text-brass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </div>
+              <h3 class="font-serif text-3xl leading-tight">Aurora Skincare</h3>
+              <p class="mt-3 text-sm text-graphite leading-relaxed">
+                A refined identity and editorial e-commerce experience for a slow-beauty label — built around restraint and quiet luxury.
+              </p>
+            </div>
+          </article>
+
+          <!-- Project 2 -->
+          <article class="card-hover rounded-3xl overflow-hidden border border-[color:var(--hairline)] bg-white" data-reveal>
+            <div class="img-frame rounded-none aspect-[16/11]">
+              <div class="w-full h-full bg-gradient-to-br from-[#DAD6CE] via-[#EAE5DB] to-[#C9C2B5] relative">
+                <div class="absolute inset-0 grid place-items-center">
+                  <div class="text-center">
+                    <p class="font-serif text-6xl text-ink/70">Fieldwork</p>
+                    <p class="mt-2 text-xs uppercase tracking-[0.2em] text-ink/50">Product UI</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="p-6 sm:p-8">
+              <div class="flex items-center justify-between gap-4 mb-3">
+                <span class="text-xs uppercase tracking-[0.16em] text-stone font-semibold">Product Design · 2024</span>
+                <svg class="text-brass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </div>
+              <h3 class="font-serif text-3xl leading-tight">Fieldwork Analytics</h3>
+              <p class="mt-3 text-sm text-graphite leading-relaxed">
+                A calmer, faster analytics dashboard for field research teams — reorganised around decision-making instead of data dumping.
+              </p>
+            </div>
+          </article>
+
+          <!-- Project 3 -->
+          <article class="card-hover rounded-3xl overflow-hidden border border-[color:var(--hairline)] bg-white" data-reveal>
+            <div class="img-frame rounded-none aspect-[16/11]">
+              <div class="w-full h-full bg-gradient-to-br from-[#E4DCCB] via-[#EDE6D8] to-[#D6CBB5] relative">
+                <div class="absolute inset-0 grid place-items-center">
+                  <div class="text-center">
+                    <p class="font-serif text-6xl text-ink/70">Marlowe</p>
+                    <p class="mt-2 text-xs uppercase tracking-[0.2em] text-ink/50">Editorial</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="p-6 sm:p-8">
+              <div class="flex items-center justify-between gap-4 mb-3">
+                <span class="text-xs uppercase tracking-[0.16em] text-stone font-semibold">Editorial Site · 2023</span>
+                <svg class="text-brass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </div>
+              <h3 class="font-serif text-3xl leading-tight">Marlowe Journal</h3>
+              <p class="mt-3 text-sm text-graphite leading-relaxed">
+                A publishing platform for a design quarterly — typography-led reading experience with considered pacing and generous whitespace.
+              </p>
+            </div>
+          </article>
+
+          <!-- Project 4 -->
+          <article class="card-hover rounded-3xl overflow-hidden border border-[color:var(--hairline)] bg-white" data-reveal>
+            <div class="img-frame rounded-none aspect-[16/11]">
+              <div class="w-full h-full bg-gradient-to-br from-[#CFCABF] via-[#E0DACC] to-[#BEB6A5] relative">
+                <div class="absolute inset-0 grid place-items-center">
+                  <div class="text-center">
+                    <p class="font-serif text-6xl text-ink/70">Nordwind</p>
+                    <p class="mt-2 text-xs uppercase tracking-[0.2em] text-ink/50">Motion</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="p-6 sm:p-8">
+              <div class="flex items-center justify-between gap-4 mb-3">
+                <span class="text-xs uppercase tracking-[0.16em] text-stone font-semibold">Motion & Dev · 2023</span>
+                <svg class="text-brass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </div>
+              <h3 class="font-serif text-3xl leading-tight">Nordwind Studio</h3>
+              <p class="mt-3 text-sm text-graphite leading-relaxed">
+                A motion-first portfolio for an architecture studio — WebGL hero, scroll-driven pacing, and typography that breathes.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section id="about" class="relative py-20 sm:py-32 bg-paper/50 border-y border-[color:var(--hairline)]">
+      <div class="glow glow-brass w-[420px] h-[420px] top-20 -right-40"></div>
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 relative">
+        <div class="grid lg:grid-cols-12 gap-12 items-start">
+          <div class="lg:col-span-5" data-reveal>
+            <p class="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-stone font-semibold mb-4">
+              <span class="w-6 h-[1px] bg-brass"></span> About
+            </p>
+            <h2 class="font-serif text-5xl sm:text-6xl leading-[0.95] tracking-tightest">
+              A designer who<br/>writes code.
+            </h2>
+          </div>
+          <div class="lg:col-span-7 space-y-6 text-graphite leading-relaxed" data-reveal>
+            <p class="text-lg">
+              I started as a print designer obsessed with typography, then fell in love with the browser
+              as a canvas. Today I work at the seam between brand and product — where a well-considered
+              interface is as much a piece of identity as a logo.
+            </p>
+            <p>
+              My practice is deliberately small. Every project gets my full attention: the strategy,
+              the design system, the pixels, and the production code. No handoffs, no dilution, no account
+              managers.
+            </p>
+            <p>
+              Clients hire me when they want something that feels <em class="italic font-serif text-xl">made</em> —
+              not templated, not off-shored, not assembled from parts.
+            </p>
+
+            <div class="grid sm:grid-cols-2 gap-4 pt-6">
+              <div class="rounded-2xl border border-[color:var(--hairline)] bg-white p-5">
+                <div class="flex items-center gap-2 text-brass mb-2">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+                  <span class="font-semibold text-sm text-ink">Design-led</span>
+                </div>
+                <p class="text-sm text-graphite">Every decision starts with the brand story — not the tooling.</p>
+              </div>
+              <div class="rounded-2xl border border-[color:var(--hairline)] bg-white p-5">
+                <div class="flex items-center gap-2 text-brass mb-2">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+                  <span class="font-semibold text-sm text-ink">Hand-coded</span>
+                </div>
+                <p class="text-sm text-graphite">Production-quality front-end — accessible, fast, and maintainable.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SERVICES ================= -->
+    <section id="services" class="py-20 sm:py-32">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="max-w-3xl mb-14" data-reveal>
+          <p class="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-stone font-semibold mb-4">
+            <span class="w-6 h-[1px] bg-brass"></span> Services
+          </p>
+          <h2 class="font-serif text-5xl sm:text-7xl leading-[0.95] tracking-tightest">
+            What I do,<br/>and what I don't.
+          </h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="card-hover rounded-3xl border border-[color:var(--hairline)] bg-white p-7 sm:p-8" data-reveal>
+            <div class="w-11 h-11 rounded-full bg-paper grid place-items-center text-brass mb-6">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16"/></svg>
+            </div>
+            <h3 class="font-serif text-2xl mb-3">Brand & Identity</h3>
+            <p class="text-sm text-graphite leading-relaxed">
+              Naming, logotype, typographic systems, and complete visual languages for
+              brands that want to be remembered — not blended in.
+            </p>
+            <ul class="mt-5 space-y-2 text-sm text-graphite">
+              <li class="flex items-start gap-2"><span class="text-brass mt-0.5">—</span> Brand strategy & positioning</li>
+              <li class="flex items-start gap-2"><span class="text-brass mt-0.5">—</span> Visual identity systems</li>
+              <li class="flex items-start gap-2"><span class="text-brass mt-0.5">—</span> Art direction</li>
+            </ul>
+          </div>
+
+          <div class="card-hover rounded-3xl border border-[color:var(--hairline)] bg-white p-7 sm:p-8" data-reveal>
+            <div class="w-11 h-11 rounded-full bg-paper grid place-items-center text-brass mb-6">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg>
+            </div>
+            <h3 class="font-serif text-2xl mb-3">Websites & Products</h3>
+            <p class="text-sm text-graphite leading-relaxed">
+              Marketing sites, portfolio experiences, and product interfaces designed
+              and built end-to-end — from architecture to shipped code.
+            </p>
+            <ul class="mt-5 space-y-2 text-sm text-graphite">
+              <li class="flex items-start gap-2"><span class="text-brass mt-0.5">—</span> Design & development</li>
+              <li class="flex items-start gap-2"><span class="text-brass mt-0.5">—</span> Design systems</li>
+              <li class="flex items-start gap-2"><span class="text-brass mt-0.5">—</span> Motion & interaction</li>
+            </ul>
+          </div>
+
+          <div class="card-hover rounded-3xl border border-[color:var(--hairline)] bg-white p-7 sm:p-8" data-reveal>
+            <div class="w-11 h-11 rounded-full bg-paper grid place-items-center text-brass mb-6">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
+            </div>
+            <h3 class="font-serif text-2xl mb-3">Advisory</h3>
+            <p class="text-sm text-graphite leading-relaxed">
+              For teams who already have in-house designers — a fresh pair of eyes
+              on the work, with direction you can actually ship against.
+            </p>
+            <ul class="mt-5 space-y-2 text-sm text-graphite">
+              <li class="flex items-start gap-2"><span class="text-brass mt-0.5">—</span> Design reviews</li>
+              <li class="flex items-start gap-2"><span class="text-brass mt-0.5">—</span> Direction & systems</li>
+              <li class="flex items-start gap-2"><span class="text-brass mt-0.5">—</span> Hands-on workshops</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROCESS ================= -->
+    <section id="process" class="py-20 sm:py-32 bg-paper/50 border-y border-[color:var(--hairline)]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="grid lg:grid-cols-12 gap-10">
+          <div class="lg:col-span-4" data-reveal>
+            <p class="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-stone font-semibold mb-4">
+              <span class="w-6 h-[1px] bg-brass"></span> Process
+            </p>
+            <h2 class="font-serif text-5xl sm:text-6xl leading-[0.95] tracking-tightest mb-6">
+              Four steps,<br/>no surprises.
+            </h2>
+            <p class="text-graphite leading-relaxed">
+              A predictable, transparent engagement. You always know what's happening,
+              what's next, and what it will cost.
+            </p>
+          </div>
+
+          <div class="lg:col-span-8 space-y-4" data-reveal>
+            <div class="flex gap-6 rounded-2xl border border-[color:var(--hairline)] bg-white p-6">
+              <div class="font-serif text-brass text-3xl leading-none w-10 shrink-0">01</div>
+              <div>
+                <h3 class="font-serif text-2xl mb-2">Discover</h3>
+                <p class="text-sm text-graphite leading-relaxed">A focused conversation about the brand, the audience, and what success looks like. No templates, no assumptions.</p>
+              </div>
+            </div>
+            <div class="flex gap-6 rounded-2xl border border-[color:var(--hairline)] bg-white p-6">
+              <div class="font-serif text-brass text-3xl leading-none w-10 shrink-0">02</div>
+              <div>
+                <h3 class="font-serif text-2xl mb-2">Define</h3>
+                <p class="text-sm text-graphite leading-relaxed">A short strategy document — positioning, tone, typographic direction, and the shape of the deliverable. Aligned before pixels.</p>
+              </div>
+            </div>
+            <div class="flex gap-6 rounded-2xl border border-[color:var(--hairline)] bg-white p-6">
+              <div class="font-serif text-brass text-3xl leading-none w-10 shrink-0">03</div>
+              <div>
+                <h3 class="font-serif text-2xl mb-2">Design & Build</h3>
+                <p class="text-sm text-graphite leading-relaxed">Design and code in parallel, reviewed with you weekly. Everything is real, not a mockup that gets thrown over a fence.</p>
+              </div>
+            </div>
+            <div class="flex gap-6 rounded-2xl border border-[color:var(--hairline)] bg-white p-6">
+              <div class="font-serif text-brass text-3xl leading-none w-10 shrink-0">04</div>
+              <div>
+                <h3 class="font-serif text-2xl mb-2">Ship & Support</h3>
+                <p class="text-sm text-graphite leading-relaxed">Hand-off with documentation, plus a window of post-launch support so nothing falls through the cracks.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TESTIMONIALS ================= -->
+    <section class="py-20 sm:py-32">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="max-w-2xl mb-14" data-reveal>
+          <p class="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-stone font-semibold mb-4">
+            <span class="w-6 h-[1px] bg-brass"></span> Testimonials
+          </p>
+          <h2 class="font-serif text-5xl sm:text-6xl leading-[0.95] tracking-tightest">
+            Kind words from<br/>good people.
+          </h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <figure class="card-hover rounded-3xl border border-[color:var(--hairline)] bg-white p-7 sm:p-8" data-reveal>
+            <div class="flex gap-1 text-brass mb-4" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+            </div>
+            <blockquote class="text-graphite leading-relaxed">
+              "Vipin has the rarest thing — taste, paired with the ability to ship. He rewrote our entire brand story in a way that felt obvious in hindsight."
+            </blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-paper grid place-items-center font-serif text-ink">A</div>
+              <div>
+                <div class="font-semibold text-sm text-ink">Aanya Rao</div>
+                <div class="text-xs text-stone">Founder, Aurora Skincare</div>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="card-hover rounded-3xl border border-[color:var(--hairline)] bg-white p-7 sm:p-8" data-reveal>
+            <div class="flex gap-1 text-brass mb-4" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+            </div>
+            <blockquote class="text-graphite leading-relaxed">
+              "The clarity he brings is unfair. We had four designers before Vipin — he alone made our product feel like it belonged to a category of one."
+            </blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-paper grid place-items-center font-serif text-ink">M</div>
+              <div>
+                <div class="font-semibold text-sm text-ink">Marcus Bell</div>
+                <div class="text-xs text-stone">CPO, Fieldwork Analytics</div>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="card-hover rounded-3xl border border-[color:var(--hairline)] bg-white p-7 sm:p-8" data-reveal>
+            <div class="flex gap-1 text-brass mb-4" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+            </div>
+            <blockquote class="text-graphite leading-relaxed">
+              "Working with Vipin felt like finally exhaling. Calm, precise, deeply considered — and he actually ships on time."
+            </blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-paper grid place-items-center font-serif text-ink">S</div>
+              <div>
+                <div class="font-semibold text-sm text-ink">Sienna Kaur</div>
+                <div class="text-xs text-stone">Editor, Marlowe Journal</div>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CTA BANNER ================= -->
+    <section class="relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="relative rounded-[2rem] overflow-hidden bg-ink text-cream p-10 sm:p-16 lg:p-20" data-reveal>
+          <div class="glow glow-brass w-[500px] h-[500px] -top-40 -right-40 opacity-60"></div>
+          <div class="relative grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-8">
+              <p class="text-xs uppercase tracking-[0.22em] text-brassLight font-semibold mb-4">Currently booking Q3</p>
+              <h2 class="font-serif text-4xl sm:text-6xl leading-[0.98] tracking-tightest">
+                Have a project<br/>worth <em class="italic text-brassLight">doing well?</em>
+              </h2>
+              <p class="mt-5 text-cream/70 max-w-xl leading-relaxed">
+                Two project slots open this quarter. If you're building something you care about
+                and want it designed with intention, let's talk.
+              </p>
+            </div>
+            <div class="lg:col-span-4 flex flex-col gap-3 lg:items-end">
+              <a href="#contact" class="btn !bg-cream !text-ink hover:!bg-brassLight hover:!text-ink w-full sm:w-auto justify-center">
+                Start a project
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a href="mailto:hello@vipin.design" class="btn !bg-transparent !text-cream !border !border-cream/25 hover:!bg-cream/10 w-full sm:w-auto justify-center">
+                hello@vipin.design
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+    <section id="contact" class="py-20 sm:py-32">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="grid lg:grid-cols-12 gap-12">
+          <div class="lg:col-span-5" data-reveal>
+            <p class="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-stone font-semibold mb-4">
+              <span class="w-6 h-[1px] bg-brass"></span> Contact
+            </p>
+            <h2 class="font-serif text-5xl sm:text-6xl leading-[0.95] tracking-tightest mb-6">
+              Tell me about<br/>the project.
+            </h2>
+            <p class="text-graphite leading-relaxed mb-8">
+              A short brief is enough to start. I reply to every genuine enquiry within two working days.
+            </p>
+
+            <ul class="space-y-4 text-sm">
+              <li class="flex items-center gap-3 text-graphite">
+                <span class="w-9 h-9 rounded-full bg-paper grid place-items-center text-brass">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="m4 6 8 6 8-6"/></svg>
+                </span>
+                hello@vipin.design
+              </li>
+              <li class="flex items-center gap-3 text-graphite">
+                <span class="w-9 h-9 rounded-full bg-paper grid place-items-center text-brass">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                Bengaluru, India · Working worldwide
+              </li>
+              <li class="flex items-center gap-3 text-graphite">
+                <span class="w-9 h-9 rounded-full bg-paper grid place-items-center text-brass">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                Mon – Fri · 10:00 – 18:00 IST
+              </li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-7" data-reveal>
+            <form id="contactForm" novalidate class="rounded-3xl border border-[color:var(--hairline)] bg-white p-6 sm:p-8 space-y-5" aria-describedby="formStatus">
+              <!-- TODO: connect form action to backend endpoint -->
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="name" class="field-label block mb-2">Name</label>
+                  <input id="name" name="name" type="text" class="field" placeholder="Your full name" autocomplete="name" required />
+                </div>
+                <div>
+                  <label for="email" class="field-label block mb-2">Email</label>
+                  <input id="email" name="email" type="email" class="field" placeholder="you@company.com" autocomplete="email" required />
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="phone" class="field-label block mb-2">Phone</label>
+                  <input id="phone" name="phone" type="tel" class="field" placeholder="+91 00000 00000" autocomplete="tel" />
+                </div>
+                <div>
+                  <label for="budget" class="field-label block mb-2">Budget</label>
+                  <select id="budget" name="budget" class="field" required>
+                    <option value="">Select a range</option>
+                    <option>₹50k – ₹1L</option>
+                    <option>₹1L – ₹3L</option>
+                    <option>₹3L – ₹6L</option>
+                    <option>₹6L+</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="service" class="field-label block mb-2">Service</label>
+                <select id="service" name="service" class="field">
+                  <option value="">Not sure yet</option>
+                  <option>Brand & Identity</option>
+                  <option>Website</option>
+                  <option>Product Interface</option>
+                  <option>Advisory</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="message" class="field-label block mb-2">Message</label>
+                <textarea id="message" name="message" rows="4" class="field resize-none" placeholder="A little about the project, timeline, and what's at stake." required></textarea>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+                <p id="formStatus" class="text-xs text-stone" role="status" aria-live="polite"></p>
+                <button type="submit" class="btn btn-primary w-full sm:w-auto">
+                  <span class="btn-label">Send enquiry</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-paper/60 border-t border-[color:var(--hairline)] pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="grid md:grid-cols-12 gap-10 mb-12">
+        <div class="md:col-span-5">
+          <a href="#top" class="flex items-center gap-2 mb-5" aria-label="Vipin — home">
+            <span class="w-8 h-8 rounded-full bg-ink text-cream grid place-items-center font-serif text-lg leading-none">V</span>
+            <span class="font-serif text-xl tracking-tight">vipin.</span>
+          </a>
+          <p class="text-graphite text-sm leading-relaxed max-w-sm">
+            Independent designer and front-end developer. A small practice making brands and
+            interfaces that hold up to scrutiny.
+          </p>
+          <div class="flex items-center gap-2 mt-6">
+            <a href="#" aria-label="LinkedIn" class="w-9 h-9 rounded-full border border-[color:var(--hairline)] grid place-items-center text-graphite hover:text-brass hover:border-brass transition">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0zM.5 8h4V24h-4zM8 8h3.8v2.2h.1c.5-1 1.8-2.2 3.7-2.2 4 0 4.7 2.6 4.7 6V24h-4v-7.9c0-1.9 0-4.3-2.6-4.3s-3 2-3 4.1V24H8z"/></svg>
+            </a>
+            <a href="#" aria-label="X" class="w-9 h-9 rounded-full border border-[color:var(--hairline)] grid place-items-center text-graphite hover:text-brass hover:border-brass transition">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.6L22.5 22h-6.8l-5.3-6.9L4.2 22H1l8-9.2L1.5 2h7l4.8 6.3zm-1.2 18h1.9L7.1 3.9H5.1z"/></svg>
+            </a>
+            <a href="#" aria-label="Dribbble" class="w-9 h-9 rounded-full border border-[color:var(--hairline)] grid place-items-center text-graphite hover:text-brass hover:border-brass transition">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.6 4.6a8.4 8.4 0 0 1 1.9 5.2c-.3-.1-3.3-.7-6.3-.3-.1-.3-.3-.6-.4-.9 3.3-1.3 4.8-3.1 4.8-4zm-1.4-1.3c-.2 1.4-1.5 3-4.4 4.2a42 42 0 0 0-3.2-5c3-.8 5.7.1 7.6.8zM8 4.2a48 48 0 0 1 3.2 4.9c-4 1-7.5 1-8.8 1 .6-2.7 2.5-4.9 5.6-5.9zM2 12v-.3c1.2 0 5.3.1 9.7-1.3.3.5.5 1 .7 1.5-4.7 1.3-7.3 5-7.6 5.5A8.4 8.4 0 0 1 2 12zm4.2 7.1c.2-.3 2-3.7 6.9-5.3 1.2 3.2 1.7 5.9 1.9 6.7a8.4 8.4 0 0 1-8.8-1.4zm10.2.4c-.1-.7-.6-3.2-1.7-6.4 2.7-.4 5.2.3 5.5.4a8.4 8.4 0 0 1-3.8 6z"/></svg>
+            </a>
+            <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-full border border-[color:var(--hairline)] grid place-items-center text-graphite hover:text-brass hover:border-brass transition">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="md:col-span-2">
+          <h3 class="text-xs uppercase tracking-[0.16em] text-stone font-semibold mb-4">Site</h3>
+          <ul class="space-y-3 text-sm text-graphite">
+            <li><a href="#work" class="hover:text-brass transition">Work</a></li>
+            <li><a href="#about" class="hover:text-brass transition">About</a></li>
+            <li><a href="#services" class="hover:text-brass transition">Services</a></li>
+            <li><a href="#process" class="hover:text-brass transition">Process</a></li>
+            <li><a href="#contact" class="hover:text-brass transition">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-2">
+          <h3 class="text-xs uppercase tracking-[0.16em] text-stone font-semibold mb-4">Elsewhere</h3>
+          <ul class="space-y-3 text-sm text-graphite">
+            <li><a href="#" class="hover:text-brass transition">Dribbble</a></li>
+            <li><a href="#" class="hover:text-brass transition">Behance</a></li>
+            <li><a href="#" class="hover:text-brass transition">Read.cv</a></li>
+            <li><a href="#" class="hover:text-brass transition">LinkedIn</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-3">
+          <h3 class="text-xs uppercase tracking-[0.16em] text-stone font-semibold mb-4">Availability</h3>
+          <p class="text-sm text-graphite leading-relaxed">
+            Booking new projects for Q3. Two slots remaining.
+          </p>
+          <a href="#contact" class="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:text-brass transition mt-4">
+            Start a conversation
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="border-t border-[color:var(--hairline)] pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <p class="text-xs text-stone">© <span id="year"></span> Vipin. All rights reserved.</p>
+        <p class="text-xs text-stone">Designed and built with intention.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ============================================================
+    // Mobile menu
+    // ============================================================
+    (function () {
+      const toggle = document.getElementById('menuToggle');
+      const menu = document.getElementById('mobileMenu');
+      const icon = document.getElementById('menuIcon');
+      let open = false;
+      toggle.addEventListener('click', () => {
+        open = !open;
+        menu.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        icon.innerHTML = open
+          ? '<path d="M6 6l12 12M18 6L6 18"/>'
+          : '<path d="M4 7h16M4 12h16M4 17h16"/>';
+      });
+      menu.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => {
+          open = false;
+          menu.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.setAttribute('aria-label', 'Open menu');
+          icon.innerHTML = '<path d="M4 7h16M4 12h16M4 17h16"/>';
+        });
+      });
+    })();
+
+    // ============================================================
+    // Nav scroll shrink
+    // ============================================================
+    (function () {
+      const nav = document.getElementById('siteNav');
+      const onScroll = () => {
+        nav.classList.toggle('scrolled', window.scrollY > 20);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+
+    // ============================================================
+    // Reveal on scroll (IntersectionObserver + GSAP backdrop)
+    // ============================================================
+    (function () {
+      const els = document.querySelectorAll('[data-reveal]');
+      if (!els.length) return;
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-visible');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+      els.forEach((el) => io.observe(el));
+    })();
+
+    // ============================================================
+    // Hero 3D tilt (pointer driven)
+    // ============================================================
+    (function () {
+      const card = document.getElementById('heroCard');
+      if (!card || window.matchMedia('(hover: none)').matches) return;
+      const strength = 10;
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${x * strength}deg) rotateX(${-y * strength}deg)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = 'perspective(900px) rotateY(0) rotateX(0)';
+      });
+    })();
+
+    // ============================================================
+    // Cursor dot (desktop only)
+    // ============================================================
+    (function () {
+      const dot = document.getElementById('cursorDot');
+      if (!dot) return;
+      if (window.matchMedia('(hover: none)').matches) { dot.style.display = 'none'; return; }
+      let tx = 0, ty = 0, cx = 0, cy = 0;
+      window.addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; });
+      function loop() {
+        cx += (tx - cx) * 0.22;
+        cy += (ty - cy) * 0.22;
+        dot.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%)`;
+        requestAnimationFrame(loop);
+      }
+      loop();
+      document.querySelectorAll('a, button, .card-hover, input, select, textarea').forEach((el) => {
+        el.addEventListener('mouseenter', () => dot.classList.add('grow'));
+        el.addEventListener('mouseleave', () => dot.classList.remove('grow'));
+      });
+    })();
+
+    // ============================================================
+    // GSAP scroll parallax on decorative elements
+    // ============================================================
+    (function () {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      gsap.registerPlugin(ScrollTrigger);
+      document.querySelectorAll('.glow').forEach((el) => {
+        gsap.to(el, {
+          y: -60,
+          ease: 'none',
+          scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
+        });
+      });
+    })();
+
+    // ============================================================
+    // Year
+    // ============================================================
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ============================================================
+    // Contact form — client-side validation + POST
+    // ============================================================
+    (function () {
+      const form = document.getElementById('contactForm');
+      const status = document.getElementById('formStatus');
+      if (!form) return;
+
+      const requiredFields = ['name', 'email', 'budget', 'message'];
+      const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      function setError(field, hasError) {
+        field.classList.toggle('error', hasError);
+        field.setAttribute('aria-invalid', hasError ? 'true' : 'false');
+      }
+
+      function validate() {
+        let ok = true;
+        requiredFields.forEach((id) => {
+          const f = document.getElementById(id);
+          if (!f) return;
+          let bad = !f.value.trim();
+          if (id === 'email' && f.value && !emailRe.test(f.value)) bad = true;
+          setError(f, bad);
+          if (bad) ok = false;
+        });
+        return ok;
+      }
+
+      form.addEventListener('input', (e) => {
+        const t = e.target;
+        if (t.classList.contains('error')) {
+          if (t.value.trim()) setError(t, false);
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        status.textContent = '';
+        if (!validate()) {
+          status.textContent = 'Please complete the highlighted fields.';
+          return;
+        }
+
+        const btn = form.querySelector('button[type="submit"]');
+        const label = btn.querySelector('.btn-label');
+        const originalLabel = label.textContent;
+        btn.disabled = true;
+        label.textContent = 'Sending…';
+
+        const data = Object.fromEntries(new FormData(form).entries());
+
+        try {
+          const res = await fetch('submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            cache: 'no-store',
+            body: JSON.stringify({
+              url: window.location.host,
+              table: 'enquiries',
+              data: data,
+            }),
+          });
+          if (!res.ok) throw new Error('Network error');
+          status.textContent = 'Thank you — your enquiry has been received.';
+          status.style.color = '#2E7D32';
+          form.reset();
+          label.textContent = 'Sent';
+          setTimeout(() => { label.textContent = originalLabel; }, 2600);
+        } catch (err) {
+          // Fallback for static hosting: still give the user clear feedback
+          status.textContent = 'Something went wrong. Please email hello@vipin.design directly.';
+          status.style.color = '#C0392B';
+          label.textContent = originalLabel;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
